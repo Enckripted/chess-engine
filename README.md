@@ -12,7 +12,7 @@ Currently has support for two commands:
 
 `chess-engine tui` lets you play against the current iteration of the bot, where the bot will play black.
 
-Being able to input moves through algebraic notation is something I plan on adding but once again, I ran out of time. You have to instead use [UCI notation](https://en.wikipedia.org/wiki/Universal_Chess_Interface), where every move follows the format start square, end square, and promotion (if applicable) concatenated together without spaces.
+Moves are inputed via algebraic chess notation, which you can learn about [here](<https://en.wikipedia.org/wiki/Algebraic_notation_(chess)>)
 
 # Building
 

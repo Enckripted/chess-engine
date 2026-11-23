@@ -4,6 +4,7 @@
 #include <sstream>
 
 #include "game/game_result.hpp"
+#include "game/alg_notation.hpp"
 #include "engine/search.hpp"
 
 void TerminalUi::PrintGameState()
@@ -13,8 +14,7 @@ void TerminalUi::PrintGameState()
 	std::cout << (gameBoard.current_turn() == PieceColor::White ? "White to move" : "Black to move") << std::endl;
 	if (gameBoard.CurrentlyInCheck(gameBoard.current_turn()))
 		std::cout << "You are in check" << std::endl;
-	std::cout << "\nEnter your move in UCI format (e.g. e2e4, 'exit' to stop):" << std::endl;
-	std::cout << "Promotions are marked by adding an extra letter (b,n,r,q)" << std::endl;
+	std::cout << "\nEnter your move in algebraic notation:" << std::endl;
 }
 
 void TerminalUi::StartGame()
@@ -51,13 +51,14 @@ void TerminalUi::DoPlayerTurn()
 
 	try
 	{
-		Move playerMove = Move(userInput);
+		Move playerMove = Game::MoveFromAlgNotation(gameBoard, userInput);
 		bool madeMove = gameBoard.MakeMove(playerMove);
 		if (!madeMove)
 			std::cout << "Move invalid, try again" << std::endl;
 	}
 	catch (std::invalid_argument e)
 	{
+		std::cout << "Move invalid, try again" << std::endl;
 	}
 }
 

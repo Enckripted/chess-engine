@@ -15,6 +15,7 @@ PUBLIC
 src/main.cpp
 src/game/move.cpp
 src/game/board.cpp
+src/game/alg_notation.cpp
 src/game/space.cpp
 src/game/game_result.cpp
 src/engine/move_generator.cpp
