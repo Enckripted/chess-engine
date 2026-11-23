@@ -17,7 +17,9 @@ src/game/move.cpp
 src/game/board.cpp
 src/game/space.cpp
 src/game/game_result.cpp
-src/move_generator.cpp
+src/engine/move_generator.cpp
+src/engine/search.cpp
+src/engine/evaluation.cpp
 src/perft.cpp
 src/tui.cpp
 )

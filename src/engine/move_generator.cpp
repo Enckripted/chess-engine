@@ -2,7 +2,7 @@
 
 #include <iostream>
 
-#include "game/board.hpp"
+#include "../game/board.hpp"
 
 void MoveGenerator::MoveInDir(Board &board, Space start, Space dir, PieceColor color, std::vector<Move> &out)
 {

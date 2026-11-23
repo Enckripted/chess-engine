@@ -4,8 +4,8 @@
 #include <vector>
 #include <array>
 
-#include "game/move.hpp"
-#include "game/board.hpp"
+#include "../game/move.hpp"
+#include "../game/board.hpp"
 
 class MoveGenerator
 {

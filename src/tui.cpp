@@ -4,6 +4,7 @@
 #include <sstream>
 
 #include "game/game_result.hpp"
+#include "engine/search.hpp"
 
 void TerminalUi::PrintGameState()
 {
@@ -30,7 +31,7 @@ void TerminalUi::PrintEndScreen()
 		std::cout << "WHITE WINS" << std::endl;
 		break;
 	case GameResult::WinBlack:
-		std::cout << "WHITE WINS" << std::endl;
+		std::cout << "BLACK WINS" << std::endl;
 		break;
 	default:
 		std::cout << "Stalemate: you're all losers";
@@ -39,14 +40,8 @@ void TerminalUi::PrintEndScreen()
 	std::cin;
 }
 
-void TerminalUi::PlayTurn()
+void TerminalUi::DoPlayerTurn()
 {
-	if (GameResultEvaluator::EvaluateBoard(gameBoard) != GameResult::InProgress)
-	{
-		PrintEndScreen();
-		return;
-	}
-
 	PrintGameState();
 
 	std::string userInput;
@@ -64,6 +59,27 @@ void TerminalUi::PlayTurn()
 	catch (std::invalid_argument e)
 	{
 	}
+}
+
+void TerminalUi::DoComputerTurn()
+{
+	PrintGameState();
+	Move computerMove = Engine::SearchForBestMove(gameBoard, 3);
+	assert(gameBoard.MakeMove(computerMove)); // debug purposes onyl
+}
+
+void TerminalUi::PlayTurn()
+{
+	if (GameResultEvaluator::EvaluateBoard(gameBoard) != GameResult::InProgress)
+	{
+		PrintEndScreen();
+		return;
+	}
+
+	if (gameBoard.current_turn() == playerColor)
+		DoPlayerTurn();
+	else
+		DoComputerTurn();
 
 	PlayTurn();
 }

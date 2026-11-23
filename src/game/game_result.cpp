@@ -2,7 +2,7 @@
 
 #include <iostream>
 
-#include "../move_generator.hpp"
+#include "../engine/move_generator.hpp"
 
 GameResult GameResultEvaluator::EvaluateBoard(Board &board)
 {

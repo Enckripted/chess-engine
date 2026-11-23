@@ -3,7 +3,7 @@
 #include <sstream>
 
 #include "board.hpp"
-#include "../move_generator.hpp"
+#include "../engine/move_generator.hpp"
 
 constexpr bool charIsInt(char c)
 {
@@ -216,6 +216,12 @@ void Board::ApplyMove(Move move)
 		// special case of en passant, where we cant do a direct capture
 		if (move.flag() == MoveFlag::Passant)
 		{
+			if (move.end() != _passant_target)
+			{
+				std::cout << move.ToString() << std::endl;
+				std::cout << _passant_target.ToString() << std::endl;
+				std::cout << ToString() << std::endl;
+			}
 			assert(move.end() == _passant_target);
 
 			int attackingPawnDir = move.end().rank() - move.start().rank();
@@ -268,6 +274,11 @@ void Board::UnapplyMove()
 	}
 	else
 	{
+		if (Move::GetCastlingTypeInd(move) == -1)
+		{
+			std::cout << move.ToString() << std::endl;
+			std::cout << ToString() << std::endl;
+		}
 		assert(Move::GetCastlingTypeInd(move) != -1);
 		// there is no need to put pieces back like above because these spaces should not be occupied anyways
 		Move rookMove = Move::rook_castling_moves[Move::GetCastlingTypeInd(move)];
@@ -315,8 +326,11 @@ bool Board::IsMoveLegal(Move move)
 	{
 		if (Move::GetCastlingTypeInd(move) == -1)
 		{
-			std::cout << ToString() << std::endl;
 			std::cout << move.ToString() << std::endl;
+			std::cout << ToString() << std::endl;
+			for (int i = 0; i < 4; i++)
+				std::cout << _castling_rights[i] << " ";
+			std::cout << std::endl;
 		}
 		assert(Move::GetCastlingTypeInd(move) != -1); // temporarily for debugging
 
