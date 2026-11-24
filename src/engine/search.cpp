@@ -25,6 +25,7 @@ namespace
         auto moves = MoveGenerator::GenerateLegalMoves(board);
         if (moves.size() == 0)
         { // the game is now over, return edge case evaluations
+            board.UnapplyMove();
             switch (GameResultEvaluator::EvaluateBoard(board))
             {
             case GameResult::WinWhite:

@@ -8,17 +8,42 @@
 #include "tui.hpp"
 #include "engine/evaluation.hpp"
 
+void perft_suite()
+{
+	RunPerftSuite();
+}
+
+void perft_pos(std::string fen, int depth)
+{
+	assert(depth > -1);
+
+	Board board(fen);
+	PerftDivide(fen, depth);
+}
+
+void tui()
+{
+	auto t = TerminalUi();
+	t.StartGame();
+}
+
 int main(int argc, char *argv[])
 {
-	Board board("kr6/8/8/8/8/8/8/6KB b - - 0 1");
-	std::cout << Engine::EvalulateBoard(board) << std::endl;
-	Board board2("kpp5/8/8/8/8/8/8/6KQ w - - 0 1");
-	std::cout << Engine::EvalulateBoard(board2) << std::endl;
-
 	argparse::ArgumentParser program("chess-engine");
 
 	argparse::ArgumentParser perftCommand("perft");
-	perftCommand.add_description("Runs the default performance test suite for move generation.");
+
+	argparse::ArgumentParser perftSuiteCommand("suite");
+	perftSuiteCommand.add_description("Runs the default performance test suite for move generation and verifies.");
+	perftCommand.add_subparser(perftSuiteCommand);
+
+	argparse::ArgumentParser perftPosCommand("pos");
+	perftPosCommand.add_description("Show all possible moves from a position alongside their node count. Must specify depth.");
+	perftPosCommand.add_argument("fen").help("Position FEN notation.");
+	perftPosCommand.add_argument("depth")
+		.help("Depth to search to when given a FEN string.")
+		.scan<'i', int>();
+	perftCommand.add_subparser(perftPosCommand);
 
 	argparse::ArgumentParser graphicsCommand("tui");
 	perftCommand.add_description("Runs the graphical mode of the engine. Defaults to human playing white.");
@@ -26,9 +51,26 @@ int main(int argc, char *argv[])
 	program.add_subparser(perftCommand);
 	program.add_subparser(graphicsCommand);
 
+	program.parse_args(argc, argv);
+
 	try
 	{
-		program.parse_args(argc, argv);
+		if (program.is_subcommand_used("perft"))
+		{
+			if (perftCommand.is_subcommand_used("suite"))
+				perft_suite();
+			else if (perftCommand.is_subcommand_used("pos"))
+			{
+				std::string fen = perftPosCommand.get("fen");
+				int depth = perftPosCommand.get<int>("depth");
+				perft_pos(fen, depth);
+			}
+		}
+		else if (program.is_subcommand_used("tui"))
+		{
+			tui();
+		}
+		return 0;
 	}
 	catch (const std::exception &err)
 	{
@@ -36,15 +78,4 @@ int main(int argc, char *argv[])
 		std::cerr << program;
 		std::exit(1);
 	}
-
-	if (program.is_subcommand_used("perft"))
-	{
-		RunPerftSuite();
-	}
-	else if (program.is_subcommand_used("tui"))
-	{
-		auto t = TerminalUi();
-		t.StartGame();
-	}
-	return 0;
 }

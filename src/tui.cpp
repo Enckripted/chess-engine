@@ -64,8 +64,7 @@ void TerminalUi::DoPlayerTurn()
 
 void TerminalUi::DoComputerTurn()
 {
-	PrintGameState();
-	Move computerMove = Engine::SearchForBestMove(gameBoard, 3);
+	Move computerMove = Engine::SearchForBestMove(gameBoard, 4);
 	assert(gameBoard.MakeMove(computerMove)); // debug purposes onyl
 }
 

@@ -161,13 +161,13 @@ void Board::UpdateMoveCastlingRights(Move &move)
 	int oppCastleRank = castle_rank(OppositeColor(_current_turn));
 
 	// can't castle again after castling or moving king
-	if (move.castling_flag() != CastleFlag::None || move.start() == Space(4, castleRank))
+	if (_castling_rights[castleInd] && _castling_rights[castleInd + 1] && (move.castling_flag() != CastleFlag::None || move.start() == Space(4, castleRank)))
 	{
 		move.set_castling_change(castleInd);
 		move.set_castling_change(castleInd + 1);
 	}
 
-	// can't castle on a side that their rook moves
+	// can't castle on a side that our rook moves
 	if (_castling_rights[castleInd] && move.start() == Space(0, castleRank))
 	{
 		move.set_castling_change(castleInd);
@@ -249,7 +249,7 @@ void Board::ApplyMove(Move move)
 	}
 
 	UpdateMoveCastlingRights(move);
-	ApplyCastlingChange(move.castling_change(), true);
+	ApplyCastlingChange(move.castling_change(), false);
 
 	past_moves.push_back(move);
 	_current_turn = OppositeColor(_current_turn);
@@ -300,7 +300,7 @@ void Board::UnapplyMove()
 		_state[move.start().ind()] = Piece(PieceType::Pawn, OppositeColor(_current_turn));
 	}
 
-	ApplyCastlingChange(move.castling_change(), false);
+	ApplyCastlingChange(move.castling_change(), true);
 
 	past_moves.pop_back();
 	_current_turn = OppositeColor(_current_turn);
@@ -354,7 +354,6 @@ bool Board::IsMoveLegal(Move move)
 	ApplyMove(move);
 	if (!IsBoardLegal())
 	{
-		// std::cout << "made invalid move " + move.start().ToStringNotation() + " to " + move.end().ToStringNotation() << std::endl;
 		UnapplyMove();
 		return false;
 	}

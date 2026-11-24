@@ -35,7 +35,7 @@ private:
 	{
 		for (int i = 0; i < 4; i++)
 			if (change[i])
-				_castling_rights[i] = !forward;
+				_castling_rights[i] = forward;
 	}
 
 	void UpdateMoveCastlingRights(Move &move);
