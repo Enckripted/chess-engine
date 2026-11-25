@@ -2,6 +2,7 @@
 
 #include <cassert>
 #include <iostream>
+#include <chrono>
 
 #include "game/board.hpp"
 #include "engine/move_generator.hpp"
@@ -50,16 +51,24 @@ bool RunPerftTest(std::string fen, int depth, std::vector<long long> expected)
 	bool success = true;
 
 	std::cout << "Running perft at depth " << depth << " with FEN " << fen << std::endl;
+
 	for (int i = 0; i < depth; i++)
 	{
+		auto start = std::chrono::high_resolution_clock::now();
 		long long res = perft(board, i + 1);
+		auto end = std::chrono::high_resolution_clock::now();
+
+		auto timeMs = std::chrono::duration_cast<std::chrono::milliseconds>(end - start);
 		success = res == expected[i] && success;
+
 		std::cout << "Depth " << i + 1 << ": " << (res == expected[i] ? "OK" : "FAILED");
-		std::cout << " - Nodes: " << res << "/Expected: " << expected[i] << std::endl;
+		std::cout << " - Nodes: " << res << "/Expected: " << expected[i];
+		std::cout << " - Time: " << timeMs;
+		std::cout << std::endl;
 	}
+
 	std::cout << "OVERALL: " << (success ? "OK" : "FAILED") << "\n"
 			  << std::endl;
-	// std::cout << board.ToString() << std::endl;
 	return success;
 }
 
