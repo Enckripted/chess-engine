@@ -41,7 +41,7 @@ Board::Board(std::string fen)
 		}
 
 		Piece piece = Piece::pieceFromChar(cur);
-		_state[ind] = piece;
+		AddPieceAt(piece, Space(ind));
 		ind++;
 	}
 
@@ -72,36 +72,6 @@ Board::Board(std::string fen)
 		fullmove = std::stoi(fields[5]);
 }
 
-std::array<Piece, 64> Board::state() const
-{
-	return _state;
-}
-
-std::array<bool, 4> Board::castling_rights() const
-{
-	return _castling_rights;
-}
-
-PieceColor Board::current_turn() const
-{
-	return _current_turn;
-}
-
-Space Board::passant_target() const
-{
-	return _passant_target;
-}
-
-Piece Board::PieceOnSpace(Space space)
-{
-	return _state[space.ind()];
-}
-
-bool Board::IsSpaceEmpty(Space space)
-{
-	return PieceOnSpace(space).type() == PieceType::None;
-}
-
 // this is a very crappy way of doing this that is just so i can say i have it working
 // later we'll do bitboards and all that stuff to make this check not unreasonably slow
 bool Board::SquareThreatenedByCheck(Space space, PieceColor color)
@@ -112,7 +82,7 @@ bool Board::SquareThreatenedByCheck(Space space, PieceColor color)
 
 	for (auto move : MoveGenerator::BishopMovesFrom(*this, space, color))
 	{
-		Piece attacker = _state[move.end().ind()];
+		Piece attacker = PieceAt(move.end());
 
 		int attackingPawnDir = color == PieceColor::Black ? 1 : -1;
 		bool onAdjacentFile = abs(move.end().file() - space.file()) == 1;
@@ -124,14 +94,14 @@ bool Board::SquareThreatenedByCheck(Space space, PieceColor color)
 	}
 	for (auto move : MoveGenerator::RookMovesFrom(*this, space, color))
 	{
-		Piece attacker = _state[move.end().ind()];
+		Piece attacker = PieceAt(move.end());
 
 		if (attacker.type() == PieceType::Rook || attacker.type() == PieceType::Queen)
 			return true;
 	}
 	for (auto move : MoveGenerator::KnightMovesFrom(*this, space, color))
 	{
-		Piece attacker = _state[move.end().ind()];
+		Piece attacker = PieceAt(move.end());
 
 		if (attacker.type() == PieceType::Knight)
 			return true;
@@ -145,7 +115,7 @@ bool Board::CurrentlyInCheck(PieceColor kingColor)
 	Space kingSpace = Space(0, 0);
 	for (int i = 0; i < 64; i++)
 	{
-		if (_state[i].type() == PieceType::King && _state[i].color() == kingColor)
+		if (PieceAt(Space(i)).type() == PieceType::King && PieceAt(Space(i)).color() == kingColor)
 		{
 			kingSpace = Space(i);
 		}
@@ -190,13 +160,21 @@ void Board::UpdateMoveCastlingRights(Move &move)
 
 void Board::MovePiece(Space const &start, Space const &end)
 {
-	if (!IsSpaceEmpty(end))
-		RemovePieceAt(end);
+	assert(IsSpaceEmpty(end));
 	_state[end.ind()] = _state[start.ind()];
 	_state[start.ind()] = Piece::None;
 }
 
-void Board::AddPiece(Piece piece, Space space)
+// TODO: return piece that was captured
+Piece Board::MovePieceAndCapture(Space const &start, Space const &end)
+{
+	auto cap = PieceAt(end);
+	RemovePieceAt(end);
+	MovePiece(start, end);
+	return cap;
+}
+
+void Board::AddPieceAt(Piece piece, Space space)
 {
 	assert(IsSpaceEmpty(space));
 	_state[space.ind()] = piece;
@@ -210,7 +188,7 @@ void Board::RemovePieceAt(Space space)
 // this function makes the assumption that the given move is psuedolegal
 void Board::ApplyMove(Move move)
 {
-	Piece capturedPiece = PieceOnSpace(move.end());
+	Piece capturedPiece = PieceAt(move.end());
 
 	if (move.castling_flag() == CastleFlag::None)
 	{
@@ -227,11 +205,11 @@ void Board::ApplyMove(Move move)
 
 			int attackingPawnDir = move.end().rank() - move.start().rank();
 			Space captureSpace = move.end() - Space(0, attackingPawnDir);
-			capturedPiece = PieceOnSpace(captureSpace);
+			capturedPiece = PieceAt(captureSpace);
 			RemovePieceAt(captureSpace);
 		}
 		move.set_capture(capturedPiece);
-		MovePiece(move.start(), move.end());
+		MovePieceAndCapture(move.start(), move.end());
 	}
 	else
 	{
@@ -245,7 +223,9 @@ void Board::ApplyMove(Move move)
 
 	if (move.promotion_flag() != PieceType::None)
 	{
-		_state[move.end().ind()] = Piece(move.promotion_flag(), _current_turn);
+		auto piece = Piece(move.promotion_flag(), _current_turn);
+		RemovePieceAt(move.end());
+		AddPieceAt(piece, move.end());
 	}
 
 	UpdateMoveCastlingRights(move);
@@ -266,11 +246,11 @@ void Board::UnapplyMove()
 		if (move.flag() == MoveFlag::Passant)
 		{
 			int attackingPawnDir = move.end().rank() - move.start().rank();
-			AddPiece(move.capture(), move.end() - Space(0, attackingPawnDir));
+			AddPieceAt(move.capture(), move.end() - Space(0, attackingPawnDir));
 		}
 		else
 		{
-			AddPiece(move.capture(), move.end());
+			AddPieceAt(move.capture(), move.end());
 		}
 	}
 	else
@@ -297,7 +277,9 @@ void Board::UnapplyMove()
 	// if it was promoted, we have to revert it back to a pawn (from the opposite color since it was their turn then)
 	if (move.promotion_flag() != PieceType::None)
 	{
-		_state[move.start().ind()] = Piece(PieceType::Pawn, OppositeColor(_current_turn));
+		auto piece = Piece(PieceType::Pawn, OppositeColor(_current_turn));
+		RemovePieceAt(move.start());
+		AddPieceAt(piece, move.start());
 	}
 
 	ApplyCastlingChange(move.castling_change(), true);
@@ -364,7 +346,7 @@ bool Board::IsMoveLegal(Move move)
 bool Board::MakeMove(Move move)
 {
 	// basic sanity checks
-	if (move.start().is_valid() && move.end().is_valid() && _state[move.start().ind()].color() != _current_turn || _state[move.end().ind()].color() == _current_turn)
+	if (move.start().is_valid() && move.end().is_valid() && PieceAt(move.start()).color() != _current_turn || PieceAt(move.end()).color() == _current_turn)
 	{
 		return false;
 	}
@@ -402,7 +384,7 @@ std::string Board::ToString()
 		ss << Space::kRankChars[i] << " ";
 		for (int j = 0; j < 8; j++)
 		{
-			ss << Piece::charFromPiece(_state[i * 8 + j]) << " ";
+			ss << Piece::charFromPiece(PieceAt(Space(i * 8 + j))) << " ";
 		}
 		ss << '\n';
 	}

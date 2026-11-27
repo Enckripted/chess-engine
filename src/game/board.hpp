@@ -40,23 +40,44 @@ private:
 
 	void UpdateMoveCastlingRights(Move &move);
 	void MovePiece(Space const &start, Space const &end);
-	void AddPiece(Piece piece, Space space);
+	Piece MovePieceAndCapture(Space const &start, Space const &end);
+	void AddPieceAt(Piece piece, Space space);
 	void RemovePieceAt(Space space);
 
 public:
 	// TODO: make these inline
-	std::array<Piece, 64> state() const;
-	std::array<bool, 4> castling_rights() const;
-	PieceColor current_turn() const;
-	Space passant_target() const;
+	inline auto state() const
+	{
+		return _state;
+	};
+	inline auto castling_rights() const
+	{
+		return _castling_rights;
+	}
+	inline auto current_turn() const
+	{
+		return _current_turn;
+	}
+	inline auto passant_target() const
+	{
+		return _passant_target;
+	}
+
+	inline auto PieceAt(Space space)
+	{
+		assert(space.is_valid());
+		return _state[space.ind()];
+	}
+
+	inline bool IsSpaceEmpty(Space space)
+	{
+		return PieceAt(space).type() == PieceType::None;
+	}
 
 	Board(std::string fen);
 
 	bool SquareThreatenedByCheck(Space space, PieceColor color);
 	bool CurrentlyInCheck(PieceColor kingColor);
-
-	bool IsSpaceEmpty(Space space);
-	Piece PieceOnSpace(Space space);
 
 	bool IsBoardLegal();		 // check if the current turn's king will be in check
 	bool IsMoveLegal(Move move); // check if making this move would make IsBoardLegal false

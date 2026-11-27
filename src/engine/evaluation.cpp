@@ -38,7 +38,7 @@ float Engine::EvalulateBoard(Board &board)
     {
         if (board.IsSpaceEmpty(Space(i)))
             continue;
-        material += GetMaterialValueOfPiece(board.PieceOnSpace(Space(i)));
+        material += GetMaterialValueOfPiece(board.PieceAt(Space(i)));
     }
 
     float eval = material;

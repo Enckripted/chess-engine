@@ -155,7 +155,7 @@ Move Game::MoveFromAlgNotation(Board &board, std::string algNotation)
 	int matches = 0;
 	for (Move move : legalMoves)
 	{
-		Piece movingPiece = board.PieceOnSpace(move.start());
+		Piece movingPiece = board.PieceAt(move.start());
 		if (movingPiece.type() != movingType || move.end() != destination)
 			continue;
 		if (move.promotion_flag() != promotionType)
