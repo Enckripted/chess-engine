@@ -29,6 +29,11 @@ void tui()
 
 int main(int argc, char *argv[])
 {
+	Board board("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1");
+	board.MakeMove(Move("e2e4"));
+	board.MakeMove(Move("d7d5"));
+	board.MakeMove(Move("e4d5"));
+
 	argparse::ArgumentParser program("chess-engine");
 
 	argparse::ArgumentParser perftCommand("perft");

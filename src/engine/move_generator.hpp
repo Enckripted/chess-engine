@@ -26,23 +26,22 @@ private:
 	static void ConvertToPromotionMoves(Move move, std::vector<Move> &out);
 
 public:
+	static void PawnMovesFrom(Board &board, Space start, PieceColor color, std::vector<Move> &out);
 	static std::vector<Move> PawnMovesFrom(Board &board, Space start, PieceColor color);
+	static void RookMovesFrom(Board &board, Space start, PieceColor color, std::vector<Move> &out);
 	static std::vector<Move> RookMovesFrom(Board &board, Space start, PieceColor color);
+	static void BishopMovesFrom(Board &board, Space start, PieceColor color, std::vector<Move> &out);
 	static std::vector<Move> BishopMovesFrom(Board &board, Space start, PieceColor color);
+	static void KnightMovesFrom(Board &board, Space start, PieceColor color, std::vector<Move> &out);
 	static std::vector<Move> KnightMovesFrom(Board &board, Space start, PieceColor color);
+	static void QueenMovesFrom(Board &board, Space start, PieceColor color, std::vector<Move> &out);
 	static std::vector<Move> QueenMovesFrom(Board &board, Space start, PieceColor color);
+	static void KingMovesFrom(Board &board, Space start, PieceColor color, std::vector<Move> &out);
 	static std::vector<Move> KingMovesFrom(Board &board, Space start, PieceColor color);
+	static void MovesFrom(Board &board, Space start, PieceColor color, std::vector<Move> &out);
 	static std::vector<Move> MovesFrom(Board &board, Space start, PieceColor color);
 
-	static std::vector<Move> PawnMovesFrom(Board &board, Space start);
-	static std::vector<Move> RookMovesFrom(Board &board, Space start);
-	static std::vector<Move> BishopMovesFrom(Board &board, Space start);
-	static std::vector<Move> KnightMovesFrom(Board &board, Space start);
-	static std::vector<Move> QueenMovesFrom(Board &board, Space start);
-	static std::vector<Move> KingMovesFrom(Board &board, Space start);
-	static std::vector<Move> MovesFrom(Board &board, Space start);
-
-	static void GenerateLegalMovesAt(Board &board, Space start, std::vector<Move> &out);
+	static void GenerateMovesOfType(Board &board, PieceType type, std::vector<Move> &out);
 	static std::vector<Move> GenerateLegalMoves(Board &board);
 };
 

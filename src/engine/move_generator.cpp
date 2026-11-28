@@ -31,7 +31,7 @@ void MoveGenerator::ConvertToPromotionMoves(Move move, std::vector<Move> &out)
 		out.push_back(Move(move.start(), move.end(), promotionType));
 }
 
-std::vector<Move> MoveGenerator::PawnMovesFrom(Board &board, Space start, PieceColor color)
+void MoveGenerator::PawnMovesFrom(Board &board, Space start, PieceColor color, std::vector<Move> &out)
 {
 	int dir = color == PieceColor::White ? 1 : -1;
 	int initialPawnRank = color == PieceColor::White ? 1 : 6;
@@ -42,21 +42,19 @@ std::vector<Move> MoveGenerator::PawnMovesFrom(Board &board, Space start, PieceC
 	Space leftDiagonal = forwardOne + Space(-1, 0);
 	Space rightDiagonal = forwardOne + Space(1, 0);
 
-	std::vector<Move> moves;
-
 	if (forwardOne.is_valid() && board.IsSpaceEmpty(forwardOne))
 	{
 		if (forwardOne.rank() == promotionPawnRank)
-			ConvertToPromotionMoves(Move(start, forwardOne), moves);
+			ConvertToPromotionMoves(Move(start, forwardOne), out);
 		else
-			moves.push_back(Move(start, forwardOne));
+			out.push_back(Move(start, forwardOne));
 	}
 
 	if (forwardTwo.is_valid() && start.rank() == initialPawnRank && board.IsSpaceEmpty(forwardOne) && board.IsSpaceEmpty(forwardTwo))
 	{
 		Move move = Move(start, forwardTwo);
 		move.set_passant_target(forwardOne);
-		moves.push_back(move);
+		out.push_back(move);
 	}
 
 	bool captureOnLeft = leftDiagonal.is_valid() && !board.IsSpaceEmpty(leftDiagonal) && board.PieceAt(leftDiagonal).color() != color;
@@ -65,16 +63,16 @@ std::vector<Move> MoveGenerator::PawnMovesFrom(Board &board, Space start, PieceC
 		Move move = Move(start, leftDiagonal);
 		if (leftDiagonal.rank() == promotionPawnRank)
 		{
-			ConvertToPromotionMoves(move, moves);
+			ConvertToPromotionMoves(move, out);
 		}
 		else if (board.passant_target() == leftDiagonal && !captureOnLeft)
 		{
 			move.set_passant_flag();
-			moves.push_back(move);
+			out.push_back(move);
 		}
 		else
 		{
-			moves.push_back(move);
+			out.push_back(move);
 		}
 	}
 
@@ -84,47 +82,57 @@ std::vector<Move> MoveGenerator::PawnMovesFrom(Board &board, Space start, PieceC
 		Move move = Move(start, rightDiagonal);
 		if (rightDiagonal.rank() == promotionPawnRank)
 		{
-			ConvertToPromotionMoves(move, moves);
+			ConvertToPromotionMoves(move, out);
 		}
 		else if (board.passant_target() == rightDiagonal && !captureOnRight)
 		{
 			move.set_passant_flag();
-			moves.push_back(move);
+			out.push_back(move);
 		}
 		else
 		{
-			moves.push_back(move);
+			out.push_back(move);
 		}
 	}
+}
+
+std::vector<Move> MoveGenerator::PawnMovesFrom(Board &board, Space start, PieceColor color)
+{
+	std::vector<Move> moves;
+	PawnMovesFrom(board, start, color, moves);
 	return moves;
+}
+
+void MoveGenerator::KnightMovesFrom(Board &board, Space start, PieceColor color, std::vector<Move> &out)
+{
+	for (auto moveDir : knight_moves)
+	{
+		Space end = start + moveDir;
+		if (end.is_valid() && board.PieceAt(end).color() != color)
+			out.push_back(Move(start, end));
+	}
 }
 
 std::vector<Move> MoveGenerator::KnightMovesFrom(Board &board, Space start, PieceColor color)
 {
 	std::vector<Move> moves;
-	for (auto moveDir : knight_moves)
-	{
-		Space end = start + moveDir;
-		if (end.is_valid() && board.PieceAt(end).color() != color)
-			moves.push_back(Move(start, end));
-	}
+	KnightMovesFrom(board, start, color, moves);
 	return moves;
 }
 
-std::vector<Move> MoveGenerator::KingMovesFrom(Board &board, Space start, PieceColor color)
+void MoveGenerator::KingMovesFrom(Board &board, Space start, PieceColor color, std::vector<Move> &out)
 {
 	Piece king = board.PieceAt(start);
 
-	std::vector<Move> moves;
 	for (auto moveDir : king_moves)
 	{
 		Space end = start + moveDir;
 		if (end.is_valid() && board.PieceAt(end).color() != color)
-			moves.push_back(Move(start, end));
+			out.push_back(Move(start, end));
 	}
 
 	if (king.type() != PieceType::King || king.color() != color)
-		return moves;
+		return;
 
 	int castleRank = color == PieceColor::White ? 0 : 7;
 	int rightsIndex = color == PieceColor::White ? 0 : 2;
@@ -135,7 +143,7 @@ std::vector<Move> MoveGenerator::KingMovesFrom(Board &board, Space start, PieceC
 	{
 		Move castle(start, Space(2, castleRank));
 		castle.set_castle_flag(CastleFlag::CastleQueenside);
-		moves.push_back(castle);
+		out.push_back(castle);
 	}
 
 	bool kingsideFree = board.IsSpaceEmpty(Space(5, castleRank)) && board.IsSpaceEmpty(Space(6, castleRank));
@@ -143,118 +151,117 @@ std::vector<Move> MoveGenerator::KingMovesFrom(Board &board, Space start, PieceC
 	{
 		Move castle(start, Space(6, castleRank));
 		castle.set_castle_flag(CastleFlag::CastleKingside);
-		moves.push_back(castle);
+		out.push_back(castle);
 	}
+}
 
+std::vector<Move> MoveGenerator::KingMovesFrom(Board &board, Space start, PieceColor color)
+{
+	std::vector<Move> moves;
+	KingMovesFrom(board, start, color, moves);
 	return moves;
+}
+
+void MoveGenerator::RookMovesFrom(Board &board, Space start, PieceColor color, std::vector<Move> &out)
+{
+	for (auto dir : rook_dirs)
+		MoveInDir(board, start, dir, color, out);
 }
 
 std::vector<Move> MoveGenerator::RookMovesFrom(Board &board, Space start, PieceColor color)
 {
 	std::vector<Move> moves;
-	for (auto dir : rook_dirs)
-	{
-		MoveInDir(board, start, dir, color, moves);
-	}
+	RookMovesFrom(board, start, color, moves);
 	return moves;
+}
+
+void MoveGenerator::BishopMovesFrom(Board &board, Space start, PieceColor color, std::vector<Move> &out)
+{
+	for (auto dir : bishop_dirs)
+		MoveInDir(board, start, dir, color, out);
 }
 
 std::vector<Move> MoveGenerator::BishopMovesFrom(Board &board, Space start, PieceColor color)
 {
 	std::vector<Move> moves;
-	for (auto dir : bishop_dirs)
-	{
-		MoveInDir(board, start, dir, color, moves);
-	}
+	BishopMovesFrom(board, start, color, moves);
 	return moves;
+}
+
+void MoveGenerator::QueenMovesFrom(Board &board, Space start, PieceColor color, std::vector<Move> &out)
+{
+	for (auto dir : rook_dirs)
+		MoveInDir(board, start, dir, color, out);
+	for (auto dir : bishop_dirs)
+		MoveInDir(board, start, dir, color, out);
 }
 
 std::vector<Move> MoveGenerator::QueenMovesFrom(Board &board, Space start, PieceColor color)
 {
 	std::vector<Move> moves;
-	for (auto dir : rook_dirs)
-	{
-		MoveInDir(board, start, dir, color, moves);
-	}
-	for (auto dir : bishop_dirs)
-	{
-		MoveInDir(board, start, dir, color, moves);
-	}
+	QueenMovesFrom(board, start, color, moves);
 	return moves;
 }
 
-std::vector<Move> MoveGenerator::MovesFrom(Board &board, Space start, PieceColor color)
+void MoveGenerator::MovesFrom(Board &board, Space start, PieceColor color, std::vector<Move> &out)
 {
 	switch (board.PieceAt(start).type())
 	{
 	case PieceType::Pawn:
-		return PawnMovesFrom(board, start, color);
+		PawnMovesFrom(board, start, color, out);
+		break;
 	case PieceType::Knight:
-		return KnightMovesFrom(board, start, color);
+		KnightMovesFrom(board, start, color, out);
+		break;
 	case PieceType::Bishop:
-		return BishopMovesFrom(board, start, color);
+		BishopMovesFrom(board, start, color, out);
+		break;
 	case PieceType::Rook:
-		return RookMovesFrom(board, start, color);
+		RookMovesFrom(board, start, color, out);
+		break;
 	case PieceType::Queen:
-		return QueenMovesFrom(board, start, color);
+		QueenMovesFrom(board, start, color, out);
+		break;
 	case PieceType::King:
-		return KingMovesFrom(board, start, color);
+		KingMovesFrom(board, start, color, out);
+		break;
 	default:
-		return {};
+		break;
 	}
 }
 
-std::vector<Move> MoveGenerator::PawnMovesFrom(Board &board, Space start)
+std::vector<Move> MoveGenerator::MovesFrom(Board &board, Space start, PieceColor color)
 {
-	return PawnMovesFrom(board, start, board.PieceAt(start).color());
+	std::vector<Move> moves;
+	MovesFrom(board, start, color, moves);
+	return moves;
 }
 
-std::vector<Move> MoveGenerator::KnightMovesFrom(Board &board, Space start)
+void MoveGenerator::GenerateMovesOfType(Board &board, PieceType type, std::vector<Move> &out)
 {
-	return KnightMovesFrom(board, start, board.PieceAt(start).color());
-}
-
-std::vector<Move> MoveGenerator::BishopMovesFrom(Board &board, Space start)
-{
-	return BishopMovesFrom(board, start, board.PieceAt(start).color());
-}
-
-std::vector<Move> MoveGenerator::RookMovesFrom(Board &board, Space start)
-{
-	return RookMovesFrom(board, start, board.PieceAt(start).color());
-}
-
-std::vector<Move> MoveGenerator::QueenMovesFrom(Board &board, Space start)
-{
-	return QueenMovesFrom(board, start, board.PieceAt(start).color());
-}
-
-std::vector<Move> MoveGenerator::KingMovesFrom(Board &board, Space start)
-{
-	return KingMovesFrom(board, start, board.PieceAt(start).color());
-}
-
-std::vector<Move> MoveGenerator::MovesFrom(Board &board, Space start)
-{
-	return MovesFrom(board, start, board.PieceAt(start).color());
-}
-
-void MoveGenerator::GenerateLegalMovesAt(Board &board, Space space, std::vector<Move> &out)
-{
-	if (board.PieceAt(space).color() != board.current_turn())
-		return;
-
-	for (auto move : MovesFrom(board, space, board.current_turn()))
-		if (board.IsMoveLegal(move))
-			out.push_back(move);
+	auto pieceList = board.piece_list(Piece(type, board.current_turn()));
+	for (auto space : pieceList.spaces())
+	{
+		MovesFrom(board, space, board.current_turn(), out);
+	}
 }
 
 std::vector<Move> MoveGenerator::GenerateLegalMoves(Board &board)
 {
+	std::vector<Move> psuedoMoves;
+	GenerateMovesOfType(board, PieceType::Pawn, psuedoMoves);
+	GenerateMovesOfType(board, PieceType::Knight, psuedoMoves);
+	GenerateMovesOfType(board, PieceType::Bishop, psuedoMoves);
+	GenerateMovesOfType(board, PieceType::Rook, psuedoMoves);
+	GenerateMovesOfType(board, PieceType::Queen, psuedoMoves);
+	GenerateMovesOfType(board, PieceType::King, psuedoMoves);
+
 	std::vector<Move> moves;
-	for (int i = 0; i < 64; i++)
+	moves.reserve(psuedoMoves.size());
+	for (auto psuedoMove : psuedoMoves)
 	{
-		GenerateLegalMovesAt(board, Space(i), moves);
+		if (board.IsMoveLegal(psuedoMove))
+			moves.push_back(psuedoMove);
 	}
 	return moves;
 }

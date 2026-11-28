@@ -79,7 +79,6 @@ bool Board::SquareThreatenedByCheck(Space space, PieceColor color)
 	// super slow: generate all possible piece moves from that position (pawns capture in lane as bishops)
 	// then go through all valid moves, if an enemy piece is on them of the corresponding type, then we are in check
 	// we loop through the diagonals and straights seperately to make writing this a bit easier
-
 	for (auto move : MoveGenerator::BishopMovesFrom(*this, space, color))
 	{
 		Piece attacker = PieceAt(move.end());
@@ -158,9 +157,26 @@ void Board::UpdateMoveCastlingRights(Move &move)
 	}
 }
 
+void Board::AddPieceAt(Piece piece, Space space)
+{
+	if (piece == Piece::None)
+		return;
+	// std::cout << Piece::ind(piece) << std::endl;
+	_piece_lists[Piece::ind(piece)].AddPiece(space);
+	_state[space.ind()] = piece;
+}
+
+void Board::RemovePieceAt(Space space)
+{
+	if (!IsSpaceEmpty(space))
+		_piece_lists[Piece::ind(PieceAt(space))].RemovePieceAt(space);
+	_state[space.ind()] = Piece::None;
+}
+
 void Board::MovePiece(Space const &start, Space const &end)
 {
-	assert(IsSpaceEmpty(end));
+	assert(!IsSpaceEmpty(start) && IsSpaceEmpty(end));
+	_piece_lists[Piece::ind(PieceAt(start))].MovePiece(start, end);
 	_state[end.ind()] = _state[start.ind()];
 	_state[start.ind()] = Piece::None;
 }
@@ -172,17 +188,6 @@ Piece Board::MovePieceAndCapture(Space const &start, Space const &end)
 	RemovePieceAt(end);
 	MovePiece(start, end);
 	return cap;
-}
-
-void Board::AddPieceAt(Piece piece, Space space)
-{
-	assert(IsSpaceEmpty(space));
-	_state[space.ind()] = piece;
-}
-
-void Board::RemovePieceAt(Space space)
-{
-	_state[space.ind()] = Piece::None;
 }
 
 // this function makes the assumption that the given move is psuedolegal
@@ -353,7 +358,7 @@ bool Board::MakeMove(Move move)
 
 	// std::cout << "basic sanity checks " << std::endl;
 	bool psuedoLegal = false;
-	for (auto psuedoMove : MoveGenerator::MovesFrom(*this, move.start()))
+	for (auto psuedoMove : MoveGenerator::MovesFrom(*this, move.start(), _current_turn))
 	{
 		// std::cout << "psuedo legal " << psuedoMove.ToString() << std::endl;
 		if (psuedoMove == move)

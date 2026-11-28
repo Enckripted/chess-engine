@@ -6,13 +6,13 @@
 
 enum class PieceType
 {
-	None,
-	Pawn,
-	Knight,
-	Bishop,
-	Rook,
-	Queen,
-	King
+	None = 0,
+	Pawn = 1,
+	Knight = 2,
+	Bishop = 3,
+	Rook = 4,
+	Queen = 5,
+	King = 6,
 };
 
 enum class PieceColor
@@ -51,7 +51,7 @@ public:
 
 	constexpr bool operator!=(const Piece &other) const
 	{
-		return _type != other.type() && _color != other.color();
+		return !(*this == other);
 	}
 
 	static constexpr bool charIsUppercase(char c)
@@ -64,24 +64,24 @@ public:
 		PieceColor color = charIsUppercase(c) ? PieceColor::White : PieceColor::Black;
 		PieceType type = PieceType::None;
 
-		switch (std::tolower(static_cast<unsigned char>(c)))
+		switch (std::toupper(static_cast<unsigned char>(c)))
 		{
-		case 'k':
+		case 'K':
 			type = PieceType::King;
 			break;
-		case 'q':
+		case 'Q':
 			type = PieceType::Queen;
 			break;
-		case 'r':
+		case 'R':
 			type = PieceType::Rook;
 			break;
-		case 'b':
+		case 'B':
 			type = PieceType::Bishop;
 			break;
-		case 'n':
+		case 'N':
 			type = PieceType::Knight;
 			break;
-		case 'p':
+		case 'P':
 			type = PieceType::Pawn;
 			break;
 		}
@@ -96,30 +96,35 @@ public:
 		switch (p.type())
 		{
 		case PieceType::King:
-			res = 'k';
+			res = 'K';
 			break;
 		case PieceType::Queen:
-			res = 'q';
+			res = 'Q';
 			break;
 		case PieceType::Rook:
-			res = 'r';
+			res = 'R';
 			break;
 		case PieceType::Bishop:
-			res = 'b';
+			res = 'B';
 			break;
 		case PieceType::Knight:
-			res = 'n';
+			res = 'N';
 			break;
 		case PieceType::Pawn:
-			res = 'p';
+			res = 'P';
 			break;
 		default:
 			return '.';
 		}
 
-		if (p.color() == PieceColor::White)
-			res = static_cast<char>(std::toupper(static_cast<unsigned char>(res)));
+		if (p.color() == PieceColor::Black)
+			res = static_cast<char>(std::tolower(static_cast<unsigned char>(res)));
 		return res;
+	}
+
+	static constexpr int ind(Piece p)
+	{
+		return static_cast<int>(p.type()) + static_cast<int>(p.color());
 	}
 };
 

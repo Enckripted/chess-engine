@@ -7,6 +7,7 @@
 
 #include "piece.hpp"
 #include "move.hpp"
+#include "piece_list.hpp"
 
 class Board
 {
@@ -22,6 +23,8 @@ private:
 	int fullmove = 1;
 
 	std::vector<Move> past_moves{};
+
+	std::array<PieceList, 16> _piece_lists{};
 
 	inline PieceColor OppositeColor(PieceColor color)
 	{
@@ -45,7 +48,6 @@ private:
 	void RemovePieceAt(Space space);
 
 public:
-	// TODO: make these inline
 	inline auto state() const
 	{
 		return _state;
@@ -61,6 +63,11 @@ public:
 	inline auto passant_target() const
 	{
 		return _passant_target;
+	}
+	inline auto piece_list(Piece piece) const
+	{
+		assert(piece.type() != PieceType::None);
+		return _piece_lists[Piece::ind(piece)];
 	}
 
 	inline auto PieceAt(Space space)
