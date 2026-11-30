@@ -54,7 +54,7 @@ public:
 	Space(std::string algStr);
 
 	std::string ToString() const;
-	std::string ToStringNotation();
+	std::string ToStringNotation() const;
 
 	inline Space &operator+=(const Space &other)
 	{

@@ -19,10 +19,12 @@ private:
 	// if this is -1, then en passant cannot be done on this turn
 	Space _passant_target = Space(-1, -1);
 
-	int halfmoves = 0;
-	int fullmove = 1;
+	int _halfmoves = 0;
+	int _fullmove = 1;
 
 	std::vector<Move> past_moves{};
+	// FIXME: do zorbist hashing ASAP this is very bad
+	std::vector<std::string> previous_pos{};
 
 	std::array<PieceList, 16> _piece_lists{};
 
@@ -64,13 +66,25 @@ public:
 	{
 		return _passant_target;
 	}
+	inline auto halfmoves() const
+	{
+		return _halfmoves;
+	}
 	inline auto piece_list(Piece piece) const
 	{
 		assert(piece.type() != PieceType::None);
 		return _piece_lists[Piece::ind(piece)];
 	}
+	inline auto piece_diff(PieceType type) const
+	{
+		return piece_list(Piece(type, PieceColor::White)).size() - piece_list(Piece(type, PieceColor::Black)).size();
+	}
+	inline auto piece_count(PieceType type) const
+	{
+		return piece_list(Piece(type, PieceColor::White)).size() + piece_list(Piece(type, PieceColor::Black)).size();
+	}
 
-	inline auto PieceAt(Space space)
+	inline auto PieceAt(Space space) const
 	{
 		assert(space.is_valid());
 		return _state[space.ind()];
@@ -83,8 +97,12 @@ public:
 
 	Board(std::string fen);
 
+	int material_diff();
+
 	bool SquareThreatenedByCheck(Space space, PieceColor color);
 	bool CurrentlyInCheck(PieceColor kingColor);
+
+	bool HasThreefoldRepetition();
 
 	bool IsBoardLegal();		 // check if the current turn's king will be in check
 	bool IsMoveLegal(Move move); // check if making this move would make IsBoardLegal false
@@ -94,6 +112,7 @@ public:
 	void UnmakeMove();			 // public wrapper that reverses the last move made
 
 	std::string ToString();
+	std::string ToFen() const;
 };
 
 #endif

@@ -34,6 +34,20 @@ public:
 
 	static const Piece None;
 
+	static const Piece WhitePawn;
+	static const Piece WhiteKnight;
+	static const Piece WhiteBishop;
+	static const Piece WhiteRook;
+	static const Piece WhiteQueen;
+	static const Piece WhiteKing;
+
+	static const Piece BlackPawn;
+	static const Piece BlackKnight;
+	static const Piece BlackBishop;
+	static const Piece BlackRook;
+	static const Piece BlackQueen;
+	static const Piece BlackKing;
+
 	constexpr PieceType type() const
 	{
 		return _type;
@@ -129,5 +143,19 @@ public:
 };
 
 inline const Piece Piece::None = Piece(PieceType::None, PieceColor::None);
+
+inline const Piece Piece::WhitePawn = Piece(PieceType::Pawn, PieceColor::White);
+inline const Piece Piece::WhiteKnight = Piece(PieceType::Knight, PieceColor::White);
+inline const Piece Piece::WhiteBishop = Piece(PieceType::Bishop, PieceColor::White);
+inline const Piece Piece::WhiteRook = Piece(PieceType::Rook, PieceColor::White);
+inline const Piece Piece::WhiteQueen = Piece(PieceType::Queen, PieceColor::White);
+inline const Piece Piece::WhiteKing = Piece(PieceType::King, PieceColor::White);
+
+inline const Piece Piece::BlackPawn = Piece(PieceType::Pawn, PieceColor::Black);
+inline const Piece Piece::BlackKnight = Piece(PieceType::Knight, PieceColor::Black);
+inline const Piece Piece::BlackBishop = Piece(PieceType::Bishop, PieceColor::Black);
+inline const Piece Piece::BlackRook = Piece(PieceType::Rook, PieceColor::Black);
+inline const Piece Piece::BlackQueen = Piece(PieceType::Queen, PieceColor::Black);
+inline const Piece Piece::BlackKing = Piece(PieceType::King, PieceColor::Black);
 
 #endif

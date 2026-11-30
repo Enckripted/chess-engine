@@ -31,6 +31,7 @@ private:
 	Piece _capture = Piece::None;
 	Space _passant_target = Space();
 	std::array<bool, 4> _castling_change = {};
+	int _prev_halfmoves = 0;
 
 	MoveFlag _flag = MoveFlag::None;
 	PieceType _promotion_flag = PieceType::None; // if this is not none, this should be a pawn trying to promote
@@ -72,6 +73,10 @@ public:
 	{
 		return _castling_change;
 	}
+	inline auto prev_halfmoves() const
+	{
+		return _prev_halfmoves;
+	}
 
 	inline void set_capture(Piece capture)
 	{
@@ -101,6 +106,10 @@ public:
 	{
 		assert(i < 4);
 		_castling_change[i] = true;
+	}
+	inline void set_prev_halfmoves(int x)
+	{
+		_prev_halfmoves = x;
 	}
 
 	inline static int GetCastlingTypeInd(Move move)

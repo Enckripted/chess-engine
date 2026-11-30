@@ -11,18 +11,22 @@
 class PieceList
 {
 private:
-    std::vector<Space> _spaces{};
-    std::array<int, 64> _map{};
+	std::vector<Space> _spaces{};
+	std::array<int, 64> _map{};
 
 public:
-    inline auto spaces() const
-    {
-        return _spaces;
-    }
+	inline auto spaces() const
+	{
+		return _spaces;
+	}
+	inline auto size() const
+	{
+		return _spaces.size();
+	}
 
-    void AddPiece(Space space);
-    bool RemovePieceAt(Space space);
-    void MovePiece(Space start, Space end);
+	void AddPiece(Space space);
+	bool RemovePieceAt(Space space);
+	void MovePiece(Space start, Space end);
 };
 
 #endif

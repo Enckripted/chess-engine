@@ -65,11 +65,20 @@ Board::Board(std::string fen)
 
 	// field 4: halfmove clock
 	if (fields.size() >= 5)
-		halfmoves = std::stoi(fields[4]);
+		_halfmoves = std::stoi(fields[4]);
 
 	// field 5: fullmoves
 	if (fields.size() >= 6)
-		fullmove = std::stoi(fields[5]);
+		_fullmove = std::stoi(fields[5]);
+}
+
+int Board::material_diff()
+{
+	int one = piece_diff(PieceType::Pawn);
+	int three = piece_diff(PieceType::Bishop) * 3 + piece_diff(PieceType::Knight) * 3;
+	int five = piece_diff(PieceType::Rook) * 5;
+	int eight = piece_diff(PieceType::Queen) * 8;
+	return one + three + five + eight;
 }
 
 // this is a very crappy way of doing this that is just so i can say i have it working
@@ -192,6 +201,7 @@ Piece Board::MovePieceAndCapture(Space const &start, Space const &end)
 // this function makes the assumption that the given move is psuedolegal
 void Board::ApplyMove(Move move)
 {
+	Piece movingPiece = PieceAt(move.start());
 	Piece capturedPiece = PieceAt(move.end());
 
 	if (move.castling_flag() == CastleFlag::None)
@@ -229,6 +239,14 @@ void Board::ApplyMove(Move move)
 	UpdateMoveCastlingRights(move);
 	ApplyCastlingChange(move.castling_change(), false);
 
+	move.set_prev_halfmoves(_halfmoves);
+	if (capturedPiece != Piece::None || movingPiece.type() == PieceType::Pawn)
+		_halfmoves = 0;
+	else
+		_halfmoves++;
+	if (_current_turn == PieceColor::Black)
+		_fullmove++;
+
 	past_moves.push_back(move);
 	_current_turn = OppositeColor(_current_turn);
 }
@@ -236,6 +254,8 @@ void Board::ApplyMove(Move move)
 void Board::UnapplyMove()
 {
 	Move move = past_moves.back();
+
+	Piece movingPiece = PieceAt(move.end());
 
 	// default case
 	if (move.castling_flag() == CastleFlag::None)
@@ -276,6 +296,10 @@ void Board::UnapplyMove()
 	}
 
 	ApplyCastlingChange(move.castling_change(), true);
+
+	_halfmoves = move.prev_halfmoves();
+	if (_current_turn == PieceColor::White)
+		_fullmove--;
 
 	past_moves.pop_back();
 	_current_turn = OppositeColor(_current_turn);
@@ -369,4 +393,67 @@ std::string Board::ToString()
 	for (int i = 0; i < 8; i++)
 		ss << Space::kFileChars[i] << " ";
 	return ss.str();
+}
+
+std::string Board::ToFen() const
+{
+	std::ostringstream fen;
+
+	// Piece placement: ranks 8 to 1
+	for (int rank = 7; rank >= 0; rank--)
+	{
+		int emptyCount = 0;
+		for (int file = 0; file < 8; file++)
+		{
+			Piece piece = PieceAt(Space(file, rank));
+			if (piece.type() == PieceType::None)
+			{
+				emptyCount++;
+				continue;
+			}
+
+			if (emptyCount > 0)
+			{
+				fen << emptyCount;
+				emptyCount = 0;
+			}
+			fen << Piece::charFromPiece(piece);
+		}
+
+		if (emptyCount > 0)
+			fen << emptyCount;
+		if (rank > 0)
+			fen << '/';
+	}
+
+	// Active color
+	fen << ' ' << (_current_turn == PieceColor::White ? 'w' : 'b');
+
+	// Castling availability
+	fen << ' ';
+	bool hasCastlingRights = false;
+	for (char right : {'K', 'Q', 'k', 'q'})
+	{
+		int index = right == 'K' ? 1 : right == 'Q' ? 0
+								   : right == 'k'	? 3
+													: 2;
+		if (_castling_rights[index])
+		{
+			fen << right;
+			hasCastlingRights = true;
+		}
+	}
+	if (!hasCastlingRights)
+		fen << '-';
+
+	// En passant target
+	fen << ' ';
+	if (_passant_target.is_valid())
+		fen << _passant_target.ToStringNotation();
+	else
+		fen << '-';
+
+	// Move clocks
+	fen << ' ' << _halfmoves << ' ' << _fullmove;
+	return fen.str();
 }
