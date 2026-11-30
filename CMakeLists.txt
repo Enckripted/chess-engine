@@ -24,6 +24,7 @@ src/engine/search.cpp
 src/engine/evaluation.cpp
 src/perft.cpp
 src/tui.cpp
+src/uci.cpp
 )
 
 target_link_libraries(chess-engine argparse)

@@ -10,7 +10,7 @@ Space::Space(std::string algStr)
 	_rank = RankFromChar(algStr[1]);
 }
 
-std::string Space::ToString()
+std::string Space::ToString() const
 {
 	return std::string{} + '(' + std::to_string(_file) + ',' + std::to_string(_rank) + ')';
 }

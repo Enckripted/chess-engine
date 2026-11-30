@@ -53,7 +53,7 @@ public:
 	constexpr Space(int file, int rank) : _rank(rank), _file(file) {}
 	Space(std::string algStr);
 
-	std::string ToString();
+	std::string ToString() const;
 	std::string ToStringNotation();
 
 	inline Space &operator+=(const Space &other)

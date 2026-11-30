@@ -6,6 +6,7 @@
 
 #include "perft.hpp"
 #include "tui.hpp"
+#include "uci.hpp"
 #include "engine/evaluation.hpp"
 
 void perft_suite()
@@ -29,11 +30,37 @@ void tui()
 
 int main(int argc, char *argv[])
 {
-	Board board("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1");
-	board.MakeMove(Move("e2e4"));
-	board.MakeMove(Move("d7d5"));
-	board.MakeMove(Move("e4d5"));
+	while (true)
+	{
+		std::string in;
+		getline(std::cin, in);
 
+		int pos = 0;
+		std::vector<std::string> tokens;
+		while (pos < in.size())
+		{
+			if (in[pos] == ' ')
+			{
+				pos++;
+				continue;
+			}
+
+			int f = in.find(' ', pos);
+			if (f == std::string::npos)
+			{
+				f = in.size();
+			}
+			tokens.push_back(in.substr(pos, f - pos));
+			pos = f;
+		}
+
+		if (tokens.front() == "exit")
+		{
+			return 0;
+		}
+		Uci::ParseInput(tokens);
+	}
+	/*
 	argparse::ArgumentParser program("chess-engine");
 
 	argparse::ArgumentParser perftCommand("perft");
@@ -82,5 +109,5 @@ int main(int argc, char *argv[])
 		std::cerr << err.what() << std::endl;
 		std::cerr << program;
 		std::exit(1);
-	}
+	}*/
 }
