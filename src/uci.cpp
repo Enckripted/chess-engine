@@ -65,7 +65,7 @@ namespace
 
 	void CommandGo(std::vector<std::string> tokens)
 	{
-		int depth = 3;
+		int depth = 4;
 		while (tokens.size() > 0)
 		{
 			auto token = tokens.back();
