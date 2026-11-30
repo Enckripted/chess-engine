@@ -161,7 +161,6 @@ void Board::AddPieceAt(Piece piece, Space space)
 {
 	if (piece == Piece::None)
 		return;
-	// std::cout << Piece::ind(piece) << std::endl;
 	_piece_lists[Piece::ind(piece)].AddPiece(space);
 	_state[space.ind()] = piece;
 }
@@ -291,7 +290,6 @@ bool Board::IsBoardLegal()
 {
 	if (CurrentlyInCheck(OppositeColor(_current_turn)))
 	{
-		// std::cout << "Cannot make move, currently in check" << std::endl;
 		return false;
 	}
 	return true;
@@ -333,11 +331,9 @@ bool Board::MakeMove(Move move)
 		return false;
 	}
 
-	// std::cout << "basic sanity checks " << std::endl;
 	bool psuedoLegal = false;
 	for (auto psuedoMove : MoveGenerator::MovesFrom(*this, move.start(), _current_turn))
 	{
-		// std::cout << "psuedo legal " << psuedoMove.ToString() << std::endl;
 		if (psuedoMove == move)
 		{
 			psuedoLegal = true;
@@ -349,7 +345,6 @@ bool Board::MakeMove(Move move)
 	if (!psuedoLegal)
 		return false;
 
-	// std::cout << "psuedo legal pass" << std::endl;
 	if (IsMoveLegal(move))
 	{
 		ApplyMove(move);

@@ -15,7 +15,6 @@ PUBLIC
 src/main.cpp
 src/game/move.cpp
 src/game/board.cpp
-src/game/alg_notation.cpp
 src/game/space.cpp
 src/game/game_result.cpp
 src/game/piece_list.cpp
@@ -23,7 +22,6 @@ src/engine/move_generator.cpp
 src/engine/search.cpp
 src/engine/evaluation.cpp
 src/perft.cpp
-src/tui.cpp
 src/uci.cpp
 )
 

@@ -16,12 +16,10 @@ long long perft(Board &board, int depth)
 	long long ans = 0;
 	for (auto move : moves)
 	{
-		// std::cout << depth << " " << move.ToString() << std::endl;
 		board.ApplyMove(move);
 		ans += perft(board, depth - 1);
 		board.UnmakeMove();
 	}
-	// std::cout << board.ToString() << std::endl;
 	return ans;
 }
 

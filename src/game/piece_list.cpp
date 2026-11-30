@@ -5,7 +5,6 @@
 
 void PieceList::AddPiece(Space space)
 {
-	// std::cout << _map[space.ind()] << " " << space.ToString() << std::endl;
 	assert(_map[space.ind()] == 0);
 
 	_spaces.push_back(space);
@@ -20,12 +19,9 @@ bool PieceList::RemovePieceAt(Space space)
 	if (ind == -1)
 		return false;
 
-	// std::cout << _map[space.ind()] << " " << _spaces[ind].ToString() << " " << _spaces.size() << std::endl;
 	_map[_spaces[_spaces.size() - 1].ind()] = _map[space.ind()];
 	_map[space.ind()] = 0;
-	// std::cout << _map[space.ind()] << " " << _map[_spaces[_spaces.size() - 1].ind()] << " " << _spaces.size() << std::endl;
 	std::swap(_spaces[ind], _spaces[_spaces.size() - 1]);
-	// std::cout << _map[space.ind()] << " " << _spaces[ind].ToString() << " " << _spaces.size() << std::endl;
 
 	_spaces.pop_back();
 	return true;

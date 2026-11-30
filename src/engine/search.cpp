@@ -6,7 +6,10 @@
 #include "evaluation.hpp"
 #include "../game/game_result.hpp"
 
-const int INF = 1000000;
+namespace
+{
+	const int INF = 1000000;
+}
 
 // TODO: maybe EvaluateBoard will return an eval type with centipawns and distance to mate
 namespace
@@ -16,20 +19,11 @@ namespace
 		int turnMult = (board.current_turn() == PieceColor::White ? 1 : -1);
 		board.ApplyMove(move);
 
-		// negamax requires an evaluation relative to the side to move
-		// since black is negative we just multiply by negative number
-		if (depth == 0)
-		{
-			board.UnapplyMove();
-			return Engine::EvalulateBoard(board);
-		}
-
 		auto moves = MoveGenerator::GenerateLegalMoves(board);
 
 		if (moves.size() == 0)
 		{ // the game is now over, return edge case evaluations
 			board.UnapplyMove();
-
 			switch (GameResultEvaluator::EvaluateBoard(board))
 			{
 			case GameResult::WinWhite:
@@ -43,9 +37,17 @@ namespace
 			}
 		}
 
+		if (depth == 0)
+		{
+			board.UnapplyMove();
+			return Engine::EvalulateBoard(board);
+		}
+
 		float best = -INF;
 		for (auto move : moves)
 		{
+			// negamax requires an evaluation relative to the side to move
+			// our evaluation returned is absolute so we must multiply
 			auto eval = Negamax(board, move, depth - 1) * -turnMult;
 			best = std::max(best, eval);
 		}
@@ -74,7 +76,6 @@ namespace
 				selected = move;
 			}
 		}
-		std::cout << "bot eval: " << best * turnMult << std::endl;
 		return selected;
 	}
 }

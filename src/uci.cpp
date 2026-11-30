@@ -36,7 +36,6 @@ namespace
 	{
 		// load starting position in case of startpos
 		// otherwise we should see the parameter fen
-		std::cout << tokens.back() << std::endl;
 		if (tokens.back() == "startpos")
 		{
 			tokens.pop_back();
@@ -49,6 +48,9 @@ namespace
 			tokens.pop_back();
 		}
 
+		// break early if no moves given
+		if (tokens.size() == 0)
+			return;
 		// from here we should see moves and then all moves
 		assert(tokens.back() == "moves");
 		tokens.pop_back();
@@ -63,9 +65,23 @@ namespace
 
 	void CommandGo(std::vector<std::string> tokens)
 	{
-		// this will be properly implemented alongside iterative deepnening
-		Move bestMove = Engine::SearchForBestMove(gameBoard, 4);
-		std::cout << bestMove.ToString() << std::endl;
+		int depth = 3;
+		while (tokens.size() > 0)
+		{
+			auto token = tokens.back();
+			tokens.pop_back();
+
+			if (token == "depth")
+			{
+				assert(tokens.size() > 0);
+				depth = std::stoi(tokens.back());
+				tokens.pop_back();
+			}
+		}
+
+		// TODO: we must abort the search upon receiving the stop command
+		Move bestMove = Engine::SearchForBestMove(gameBoard, depth);
+		std::cout << "bestmove " << bestMove.ToString() << std::endl;
 	}
 
 	void CommandStop()
